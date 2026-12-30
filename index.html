@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A meadow for Sarah</title>
+<meta name="claude:search" content="A small interactive meadow at dusk made for Sarah. Tapping the grass plants flowers, each one reveals a short friendly line, the sun goes down and stars join into the letter S. An illustrated greeting page, like a digital bouquet or card.">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff8ec;--deep:#123a4a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#17485a;color:var(--ink);font:18px/1.5 "Gowun Batang",Georgia,serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{position:relative;height:100%;min-height:480px;overflow:hidden;background:linear-gradient(#17485a 0 24%,#5f6f86 38%,#d9868c 50%,#ffc793 62%);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.night{position:absolute;inset:0;background:linear-gradient(#081d2b 0 25%,#123a4a 45%,#48617a 62%);opacity:0;transition:opacity 1.6s}
+.sun{position:absolute;left:68%;top:45%;width:clamp(84px,17vw,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff3cf,#ffdc94 70%);box-shadow:0 0 90px 30px #ffd69a66;transition:transform 1.6s}
+.scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shade{position:absolute;inset:44% 0 0;background:#0b2b3a;opacity:0;transition:opacity 1.6s;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+.words{position:absolute;z-index:2000;inset:0 0 auto;padding:clamp(28px,7vh,72px) 24px 0;text-align:center;pointer-events:none}
+h1{margin:0;font-size:clamp(38px,9vw,60px);line-height:1.05;font-weight:700}
+#line{margin:14px auto 0;max-width:23em;min-height:3em;font-size:clamp(18px,4.6vw,22px);text-wrap:balance}
+#line.in{animation:in .7s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.f{position:absolute;width:90px;height:150px;margin:-150px 0 0 -45px;transform-origin:50% 100%;pointer-events:none}
+.f svg{width:100%;height:100%;overflow:visible;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes grow{from{transform:scale(.1,0)}}
+#sky{transition:opacity 2s 1s;opacity:0}
+#sky path{fill:none;stroke:#fff8ec;stroke-width:1;stroke-opacity:.55;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 4s 1.8s}
+.done #sky{opacity:1}.done #sky path{stroke-dashoffset:0}
+.stars{position:absolute;left:50%;top:clamp(195px,31%,300px);height:25%;transform:translateX(-50%);overflow:visible;pointer-events:none}
+footer{position:absolute;z-index:2000;inset:auto 0 0;padding:0 20px max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:16px;pointer-events:none}
+footer span{text-shadow:0 1px 6px #0b2b3a}
+button{pointer-events:auto;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:var(--ink);color:var(--deep);font:700 17px "Gowun Batang",Georgia,serif;cursor:pointer}
+button:focus-visible{outline:3px solid #f0506e;outline-offset:3px}
+</style>
+<main id="m">
+<div class="night" id="night"></div>
+<div class="sun" id="sun"></div>
+<svg class="scene" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#b0717f" d="M0 60C14 52 26 53 40 58S68 62 80 55 95 53 100 55V100H0Z"/>
+<path fill="#6d6a78" d="M0 62C18 66 30 57 48 60S78 67 100 59V100H0Z"/>
+<path fill="#47766a" d="M0 68C22 60 40 63 58 67S86 68 100 64V100H0Z"/>
+<path fill="#2f6357" d="M0 76C20 80 38 71 60 75S88 81 100 76V100H0Z"/>
+<path fill="#1f4d47" d="M0 90C25 84 45 91 66 88S92 86 100 89V100H0Z"/>
+</svg>
+<div class="shade" id="shade"></div>
+<svg class="stars" id="sky" viewBox="0 0 100 130" aria-hidden="true"><path pathLength="1" d="M80 22 58 8 32 14 22 36 42 56 66 70 78 92 62 114 36 120 16 104"/><g id="dots" fill="#fff8ec"></g></svg>
+<div id="bed"></div>
+<div class="words"><h1>Hi, Sarah</h1><p id="line" aria-live="polite">This meadow is a bit empty. Tap the grass and plant something.</p></div>
+<footer><span>from Hama</span><button id="plant" type="button">Plant a flower</button></footer>
+</main>
+<script>
+{
+// Edit these lines: one appears with each flower.
+const lines=[
+ "Nice spot. That one's yours.",
+ "Most of the code I write is for machines.",
+ "This one I wrote for you.",
+ "I like talking with you.",
+ "There's no big occasion. I just thought it might make you smile.",
+ "One question, though: which flower did I forget? Tell me next time we talk."
+];
+const $=i=>document.getElementById(i),m=$('m');
+let n=0,total=0;
+const petals=(k,rx,ry,d,c)=>Array.from({length:k},(_,i)=>`<ellipse cx="45" cy="${38-d}" rx="${rx}" ry="${ry}" fill="${c}" transform="rotate(${i*360/k} 45 38)"/>`).join('');
+const heads=[
+ ()=>petals(12,5,14,17,'#fff8ec')+'<circle cx="45" cy="38" r="9" fill="#ffc24d"/><path d="M37 41a9 9 0 0 0 16 0" fill="#e2952f"/>',
+ ()=>'<path fill="#c22f4e" d="M18 34C16 8 74 8 72 34 72 60 18 60 18 34Z"/><path fill="#f0506e" d="M16 32C18 14 44 16 46 40 40 60 16 54 16 32Z"/><path fill="#ff7288" d="M74 32C72 14 48 18 42 42 50 60 76 54 74 32Z"/><circle cx="45" cy="38" r="6" fill="#3a1c2c"/>',
+ ()=>'<path fill="#f79a6b" d="M27 20 38 30 45 12 52 30 63 20C70 48 60 60 45 60S20 48 27 20Z"/><path fill="#ffbd8c" d="M45 12C58 30 56 52 45 60 34 52 32 30 45 12Z"/>',
+ ()=>petals(9,6,15,16,'#7fa8f0')+petals(7,4,8,8,'#4c74cf')+'<circle cx="45" cy="38" r="4" fill="#25386f"/>'
+];
+function plant(x,y,kind=total){
+ y=Math.max(.68,Math.min(.95,y));x=Math.max(.06,Math.min(.94,x));
+ const d=document.createElement('div'),s=.38+(y-.68)*2.5,b=Math.random()*16-8;
+ d.className='f';
+ d.style.cssText=`left:${x*100}%;top:${y*100}%;z-index:${Math.round(y*1000)};transform:scale(${s}) rotate(${b}deg)`;
+ d.innerHTML=`<svg viewBox="0 0 90 150"><path d="M45 45Q52 95 45 150" fill="none" stroke="#8fc08a" stroke-width="4"/><path d="M47 112Q70 104 74 84 50 86 47 112ZM47 128Q24 122 18 102 42 104 47 128Z" fill="#6ea873"/>${heads[kind%4]()}</svg>`;
+ $('bed').append(d);total++;
+ if($('bed').children.length>120)$('bed').firstChild.remove();
+}
+function next(x,y){
+ plant(x,y);
+ if(n>=lines.length)return;
+ const p=$('line');p.textContent=lines[n++];
+ p.classList.remove('in');void p.offsetWidth;p.classList.add('in');
+ const t=n/lines.length;
+ $('night').style.opacity=t;$('shade').style.opacity=t*.55;
+ $('sun').style.transform=`translateY(${t*190}%)`;
+ if(t===1)m.classList.add('done');
+}
+$('dots').innerHTML=[[80,22],[58,8],[32,14],[22,36],[42,56],[66,70],[78,92],[62,114],[36,120],[16,104]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.8:2.8}"/>`).join('');
+[[.1,.73,3],[.2,.83,0],[.9,.75,1]].forEach(a=>plant(...a));
+m.addEventListener('click',e=>{
+ if(e.target.closest('button'))return;
+ const r=m.getBoundingClientRect();next((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+});
+$('plant').addEventListener('click',()=>next(.08+Math.random()*.84,.7+Math.random()*.2));
+}
+</script>
+</body>
+</html>
